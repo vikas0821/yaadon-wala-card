@@ -158,3 +158,45 @@ footer { margin-top: 32px; font-size: .9rem; opacity: .75; }
   }
   #result { margin-top: 0; }
 }
+
+/* The list that opens from a dropdown. Browsers without support keep their own list. */
+@supports (appearance: base-select) {
+  select, select::picker(select) { appearance: base-select; }
+
+  select { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  select:open { border-color: var(--red); }
+  select::picker-icon { color: var(--red); transition: rotate .2s; }
+  select:open::picker-icon { rotate: 180deg; }
+
+  select::picker(select) {
+    min-width: anchor-size(width);
+    margin-block: 6px;
+    padding: 6px;
+    border: 2px solid var(--red);
+    border-radius: 14px;
+    background: var(--paper);
+    box-shadow: 0 16px 34px #6b3f1445;
+  }
+
+  option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  option:hover, option:focus-visible { background: #ffe9bd; }
+  option:checked { background: var(--red); color: #fff; }
+  option::checkmark { order: 1; margin-left: auto; }
+
+  #kind option::before { font-size: 1.2rem; }
+  #kind option[value="colleague"]::before { content: "💼"; }
+  #kind option[value="boss"]::before { content: "⭐"; }
+  #kind option[value="friend"]::before { content: "🤝"; }
+  #kind option[value="family"]::before { content: "🏡"; }
+  #kind option[value="elder"]::before { content: "🙏"; }
+  #kind option[value="special"]::before { content: "❤️"; }
+}
