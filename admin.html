@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin — Yaadon Wala Card</title>
+  <style>
+    body { margin: 0; padding: 24px 16px; font-family: system-ui, sans-serif; background: #fbf3e0; color: #3b2a1a; }
+    main { max-width: 820px; margin: 0 auto; }
+    h1 { color: #b3261e; }
+    form { display: grid; gap: 12px; max-width: 320px; }
+    label { display: grid; gap: 4px; font-weight: 600; }
+    input, button { font: inherit; padding: 10px 12px; border-radius: 8px; border: 2px solid #e3cfa3; }
+    button { cursor: pointer; border-color: #b3261e; background: #b3261e; color: #fff; font-weight: 600; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fffdf7; }
+    th, td { padding: 8px 12px; border-bottom: 1px solid #e3cfa3; text-align: left; white-space: nowrap; }
+    th { background: #b3261e; color: #fff; }
+    #message { font-weight: 600; color: #b3261e; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Cards made</h1>
+    <form id="login">
+      <label>Username <input id="user" autocomplete="username" required></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Log in</button>
+    </form>
+    <p id="message" role="status"></p>
+    <section id="data" hidden>
+      <p><strong id="total"></strong> <button type="button" id="refresh">Refresh</button></p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>For</th><th>From</th><th>Relation</th><th>Language</th><th>Time</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    async function load() {
+      $("message").textContent = "Loading...";
+      try {
+        const response = await fetch("/api/admin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user: $("user").value, password: $("password").value }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+
+        $("rows").replaceChildren(...result.cards.map((card) => {
+          const row = document.createElement("tr");
+          const time = new Date(card.created_at).toLocaleString("en-IN");
+          for (const value of [card.to_name, card.from_name || "—", card.kind, card.lang, time]) {
+            row.insertCell().textContent = value; // names are shown as plain text only
+          }
+          return row;
+        }));
+        $("total").textContent = `Total: ${result.total}`;
+        $("message").textContent = "";
+        $("login").hidden = true;
+        $("data").hidden = false;
+      } catch (error) {
+        $("message").textContent = error.message || "Something went wrong.";
+      }
+    }
+
+    $("login").addEventListener("submit", (event) => { event.preventDefault(); load(); });
+    $("refresh").addEventListener("click", load);
+  </script>
+</body>
+</html>
