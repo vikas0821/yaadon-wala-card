@@ -5,44 +5,114 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Admin — Yaadon Wala Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lobster&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
   <style>
-    body { margin: 0; padding: 24px 16px; font-family: system-ui, sans-serif; background: #fbf3e0; color: #3b2a1a; }
-    main { max-width: 820px; margin: 0 auto; }
-    h1 { color: #b3261e; }
-    form { display: grid; gap: 12px; max-width: 320px; }
-    label { display: grid; gap: 4px; font-weight: 600; }
-    input, button { font: inherit; padding: 10px 12px; border-radius: 8px; border: 2px solid #e3cfa3; }
-    button { cursor: pointer; border-color: #b3261e; background: #b3261e; color: #fff; font-weight: 600; }
-    .scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; background: #fffdf7; }
-    th, td { padding: 8px 12px; border-bottom: 1px solid #e3cfa3; text-align: left; white-space: nowrap; }
-    th { background: #b3261e; color: #fff; }
-    #message { font-weight: 600; color: #b3261e; }
-    [hidden] { display: none !important; }
+    .admin { max-width: 900px; margin: 0 auto; }
+    #login { grid-template-columns: 1fr; max-width: 400px; margin: 0 auto; }
+    #message { min-height: 1.5em; font-weight: 700; color: var(--red); }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .stat { padding: 14px; background: var(--paper); border-radius: 14px; border-top: 6px solid var(--red); box-shadow: 0 8px 22px #6b3f1425; }
+    .stat:nth-child(2) { border-color: var(--gold); }
+    .stat:nth-child(3) { border-color: var(--blue); }
+    .stat:nth-child(4) { border-color: #2a9d8f; }
+    .stat b { display: block; font-size: 2rem; line-height: 1.3; }
+
+    .tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
+    .tools input { flex: 1 1 220px; width: auto; }
+    .tools button { width: auto; }
+
+    .scroll { max-height: 65vh; overflow: auto; background: var(--paper); border-radius: 14px; box-shadow: 0 14px 34px #6b3f1430; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 10px 14px; white-space: nowrap; border-bottom: 1px solid #f0e2c0; }
+    th { position: sticky; top: 0; background: var(--red); color: #fff; }
+    tbody tr:nth-child(even) { background: #fdf4df; }
+    tbody tr:hover { background: #ffe9bd; }
+    .tag { display: inline-block; padding: 1px 10px; border-radius: 20px; background: #ffe9bd; font-size: .9rem; }
+    #empty { padding: 24px; margin: 0; }
   </style>
 </head>
 <body>
-  <main>
+  <div class="bunting" aria-hidden="true"></div>
+
+  <header>
     <h1>Cards made</h1>
+    <p>Yaadon Wala Card · Admin</p>
+  </header>
+
+  <div class="admin">
     <form id="login">
       <label>Username <input id="user" autocomplete="username" required></label>
       <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
-      <button type="submit">Log in</button>
+      <button type="submit" class="primary">Log in 🔐</button>
     </form>
     <p id="message" role="status"></p>
+
     <section id="data" hidden>
-      <p><strong id="total"></strong> <button type="button" id="refresh">Refresh</button></p>
+      <div class="stats">
+        <div class="stat">Total cards <b id="total"></b></div>
+        <div class="stat">Today <b id="today"></b></div>
+        <div class="stat">Top relation <b id="top"></b></div>
+        <div class="stat">Hindi cards <b id="hindi"></b></div>
+      </div>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Search by name or relation" aria-label="Search by name or relation">
+        <button type="button" id="refresh">Refresh</button>
+        <button type="button" id="logout">Log out</button>
+      </div>
       <div class="scroll">
         <table>
-          <thead><tr><th>For</th><th>From</th><th>Relation</th><th>Language</th><th>Time</th></tr></thead>
+          <thead><tr><th>#</th><th>For</th><th>From</th><th>Relation</th><th>Language</th><th>Time</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
+        <p id="empty" hidden>No cards to show.</p>
       </div>
     </section>
-  </main>
+  </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
+    const KINDS = {
+      colleague: "💼 Colleague", boss: "⭐ Manager", friend: "🤝 Friend",
+      family: "🏡 Family", elder: "🙏 Elder", special: "❤️ Special",
+    };
+    const LANGS = { en: "English", hi: "हिन्दी" };
+    let cards = [];
+    let total = 0;
+
+    // Draws the rows that match the search box.
+    function showRows() {
+      const query = $("search").value.trim().toLowerCase();
+      const rows = [];
+      cards.forEach((card, index) => {
+        const kind = KINDS[card.kind] || card.kind;
+        if (query && !`${card.to_name} ${card.from_name || ""} ${kind}`.toLowerCase().includes(query)) return;
+        const row = document.createElement("tr");
+        const time = new Date(card.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+        // textContent only: names are typed by visitors and must never run as HTML.
+        for (const value of [total - index, card.to_name, card.from_name || "—", kind, LANGS[card.lang] || card.lang, time]) {
+          row.insertCell().textContent = value;
+        }
+        row.cells[3].innerHTML = "";
+        row.cells[3].appendChild(Object.assign(document.createElement("span"), { className: "tag", textContent: kind }));
+        rows.push(row);
+      });
+      $("rows").replaceChildren(...rows);
+      $("empty").hidden = rows.length > 0;
+    }
+
+    function showStats() {
+      const today = new Date().toDateString();
+      const counts = {};
+      for (const card of cards) counts[card.kind] = (counts[card.kind] || 0) + 1;
+      const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+      $("total").textContent = total;
+      $("today").textContent = cards.filter((c) => new Date(c.created_at).toDateString() === today).length;
+      $("top").textContent = top ? KINDS[top] || top : "—";
+      $("hindi").textContent = cards.filter((c) => c.lang === "hi").length;
+    }
 
     async function load() {
       $("message").textContent = "Loading...";
@@ -54,16 +124,9 @@
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error);
-
-        $("rows").replaceChildren(...result.cards.map((card) => {
-          const row = document.createElement("tr");
-          const time = new Date(card.created_at).toLocaleString("en-IN");
-          for (const value of [card.to_name, card.from_name || "—", card.kind, card.lang, time]) {
-            row.insertCell().textContent = value; // names are shown as plain text only
-          }
-          return row;
-        }));
-        $("total").textContent = `Total: ${result.total}`;
+        ({ cards, total } = result);
+        showStats();
+        showRows();
         $("message").textContent = "";
         $("login").hidden = true;
         $("data").hidden = false;
@@ -74,6 +137,8 @@
 
     $("login").addEventListener("submit", (event) => { event.preventDefault(); load(); });
     $("refresh").addEventListener("click", load);
+    $("search").addEventListener("input", showRows);
+    $("logout").addEventListener("click", () => location.reload()); // nothing is stored, so this is enough
   </script>
 </body>
 </html>
