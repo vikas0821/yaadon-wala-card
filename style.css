@@ -43,6 +43,8 @@ h1 {
 
 header p { margin: 8px 0 0; font-size: 1.1rem; }
 
+header .brand { font-size: 1.5rem; font-weight: 700; color: var(--blue); }
+
 main { max-width: 480px; margin: 0 auto; }
 
 /* The form looks like an airmail letter */
