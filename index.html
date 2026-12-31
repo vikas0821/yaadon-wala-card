@@ -12,54 +12,60 @@
 <body>
   <div class="bunting" aria-hidden="true"></div>
 
+  <div class="ui-switch" role="group" aria-label="Page language / पेज की भाषा">
+    <button type="button" data-ui="en" aria-pressed="true">English</button>
+    <button type="button" data-ui="hi" aria-pressed="false">हिन्दी</button>
+  </div>
+
   <header>
-    <h1>Happy New Year 2027</h1>
-    <p class="brand">Yaadon Wala Card</p>
-    <p>Make a New Year greeting card, just like the ones from childhood. Type a name and send your wishes.</p>
+    <h1 data-i18n="title">Happy New Year 2027</h1>
+    <p class="brand" data-i18n="brand">Yaadon Wala Card</p>
+    <p data-i18n="tagline">Make a New Year greeting card, just like the ones from childhood. Type a name and send your wishes.</p>
   </header>
 
   <main>
     <form id="form">
-      <label class="wide">Who is the card for?
-        <input id="to" maxlength="24" required placeholder="e.g. Rahul" autocomplete="off">
+      <label class="wide"><span data-i18n="to">Who is the card for?</span>
+        <input id="to" maxlength="24" required placeholder="e.g. Rahul" data-i18n-hint="toHint" autocomplete="off">
       </label>
-      <label class="wide">Your name (optional)
-        <input id="from" maxlength="24" placeholder="e.g. Priya" autocomplete="off">
+      <label class="wide"><span data-i18n="from">Your name (optional)</span>
+        <input id="from" maxlength="24" placeholder="e.g. Priya" data-i18n-hint="fromHint" autocomplete="off">
       </label>
-      <label>They are your
+      <label><span data-i18n="kind">They are your</span>
         <select id="kind">
-          <option value="colleague">Office colleague</option>
-          <option value="boss">Manager / Senior</option>
-          <option value="friend">Friend</option>
-          <option value="family">Family</option>
-          <option value="elder">Teacher / Elder</option>
-          <option value="special">Someone special</option>
+          <option value="colleague" data-i18n="colleague">Office colleague</option>
+          <option value="boss" data-i18n="boss">Manager / Senior</option>
+          <option value="friend" data-i18n="friend">Friend</option>
+          <option value="family" data-i18n="family">Family</option>
+          <option value="elder" data-i18n="elder">Teacher / Elder</option>
+          <option value="special" data-i18n="special">Someone special</option>
         </select>
       </label>
-      <label>Card language
+      <label><span data-i18n="cardLang">Card language</span>
         <select id="lang">
           <option value="en">English</option>
           <option value="hi">हिन्दी (Hindi)</option>
         </select>
       </label>
-      <button type="submit" class="primary">Make my New Year card 💌</button>
+      <button type="submit" class="primary" data-i18n="make">Make my New Year card 💌</button>
     </form>
 
     <section id="result" hidden>
       <canvas id="card" width="1080" height="1350" role="img" tabindex="0"></canvas>
       <div class="actions">
-        <button type="button" id="shuffle">Another design</button>
-        <button type="button" id="replay">Open again</button>
-        <button type="button" id="gif">Download GIF</button>
-        <button type="button" id="download" class="primary">Download image</button>
-        <button type="button" id="share" hidden>Share</button>
+        <button type="button" id="shuffle" data-i18n="shuffle">Another design</button>
+        <button type="button" id="replay" data-i18n="replay">Open again</button>
+        <button type="button" id="gif" data-i18n="gif">Download GIF</button>
+        <button type="button" id="download" data-i18n="image" class="primary">Download image</button>
+        <button type="button" id="share" data-i18n="share" hidden>Share</button>
       </div>
     </section>
   </main>
 
-  <footer>Names are not saved anywhere. Your card is made on your own phone or computer.</footer>
+  <footer data-i18n="footer">Names are not saved anywhere. Your card is made on your own phone or computer.</footer>
 
   <script src="verses.js"></script>
+  <script src="ui-lang.js"></script>
   <script src="envelope.js"></script>
   <script src="themes-extra.js"></script>
   <script src="script.js"></script>

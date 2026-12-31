@@ -131,7 +131,8 @@ function shape(g, color, points) {
 }
 
 // t = 0 is the closed envelope, t = OPEN_SECONDS is the card filling the picture.
-function drawScene(g, card, t, to, hint) {
+function drawScene(g, card, t, to, hint, lang) {
+  const addressee = `${UI[lang].envelopeTo}: ${to}`;
   const x = 80, y = 580, w = 920, h = 600, cx = x + w / 2;
   g.fillStyle = "#fbf3e0";
   g.fillRect(0, 0, 1080, 1350);
@@ -177,25 +178,25 @@ function drawScene(g, card, t, to, hint) {
   g.textAlign = "center";
   let size = 68;
   do g.font = `700 ${size--}px Kalam, sans-serif`;
-  while (g.measureText(`To: ${to}`).width > w - 100 && size > 20);
+  while (g.measureText(addressee).width > w - 100 && size > 20);
   // A paper label keeps the name readable on any pattern.
-  const label = g.measureText(`To: ${to}`).width + 60;
+  const label = g.measureText(addressee).width + 60;
   g.fillStyle = "#fffdf7";
   g.fillRect(cx - label / 2, y + h - 144, label, 90);
   g.fillStyle = "#3b2a1a";
-  g.fillText(`To: ${to}`, cx, y + h - 78);
+  g.fillText(addressee, cx, y + h - 78);
 
   if (t === 0 && hint) {
     g.fillStyle = "#b3261e";
     g.font = "400 76px Lobster, cursive";
-    g.fillText("You've got a card!", cx, 300);
+    g.fillText(UI[uiLang].gotCard, cx, 300);
     g.font = "700 48px Kalam, sans-serif";
-    g.fillText("Tap the envelope to open", cx, 390);
+    g.fillText(UI[uiLang].tap, cx, 390);
   }
   if (grow > 0) drawCard();
 }
 
-async function makeGif(card, to) {
+async function makeGif(card, to, lang) {
   const { GIFEncoder, quantize, applyPalette } =
     await import("https://unpkg.com/gifenc@1.0.3/dist/gifenc.esm.js");
   const width = 432, height = 540, fps = 12;
@@ -207,7 +208,7 @@ async function makeGif(card, to) {
   const gif = GIFEncoder();
   const count = OPEN_SECONDS * fps;
   for (let i = 0; i <= count; i++) {
-    drawScene(g, card, i / fps, to, false);
+    drawScene(g, card, i / fps, to, false, lang);
     const { data } = g.getImageData(0, 0, width, height);
     const palette = quantize(data, 256);
     // Hold the closed envelope briefly and the finished card longer.

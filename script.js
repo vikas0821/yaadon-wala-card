@@ -369,7 +369,7 @@ async function loadFonts(text) {
 }
 
 async function render() {
-  await loadFonts(`${current.to}${current.from}${JSON.stringify(VERSES[current.lang][current.kind])}`);
+  await loadFonts(`${JSON.stringify(UI[uiLang])}${current.to}${current.from}${JSON.stringify(VERSES[current.lang][current.kind])}`);
   draw(current);
   $("result").hidden = false;
 }
@@ -378,7 +378,7 @@ let animation = 0;
 let closed = false;
 
 function show(t) {
-  drawScene(viewCtx, canvas, t, current.to, true);
+  drawScene(viewCtx, canvas, t, current.to, true, current.lang);
 }
 
 function showEnvelope() {
@@ -461,17 +461,16 @@ $("download").addEventListener("click", async () => save(await toBlob(), fileNam
 
 $("gif").addEventListener("click", async () => {
   const button = $("gif");
-  const label = button.textContent;
   button.disabled = true;
-  button.textContent = "Making GIF...";
+  button.textContent = UI[uiLang].making;
   try {
-    save(await makeGif(canvas, current.to), fileName("gif"));
+    save(await makeGif(canvas, current.to, current.lang), fileName("gif"));
   } catch (error) {
     console.error(error);
-    alert("Could not make the GIF. Please check your internet connection and try again.");
+    alert(UI[uiLang].gifError);
   } finally {
     button.disabled = false;
-    button.textContent = label;
+    button.textContent = UI[uiLang].gif;
   }
 });
 
@@ -489,8 +488,26 @@ if (navigator.canShare?.({ files: [probe] })) {
   });
 }
 
+// The page language switch also sets the card language; it can still be changed after.
+for (const button of document.querySelectorAll("[data-ui]")) {
+  button.addEventListener("click", async () => {
+    setUiLang(button.dataset.ui);
+    saveUiLang(uiLang);
+    $("lang").value = uiLang;
+    if (!current) return;
+    current.lang = uiLang;
+    const wasClosed = closed;
+    await render();
+    if (wasClosed) showEnvelope();
+    else showCard();
+  });
+}
+
 // ?to=Rahul&from=Priya&kind=friend&lang=hi opens a ready card.
 const params = new URLSearchParams(location.search);
+// A link's language wins over the one chosen on an earlier visit.
+setUiLang(params.get("lang") || savedUiLang() || "en");
+$("lang").value = uiLang;
 if (params.get("to")?.trim()) {
   $("to").value = params.get("to").slice(0, 24);
   $("from").value = (params.get("from") || "").slice(0, 24);
