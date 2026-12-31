@@ -320,7 +320,7 @@ function draw({ to, from, kind, lang }) {
   const text = TEXT[lang];
   // Start from a point chosen by the name, then step once per "Another design".
   const step = (list) => list[(Math.floor(rand() * list.length) + variant) % list.length];
-  const theme = step([...(KIND_THEMES[kind] || []), ...THEMES]);
+  const theme = step([...(KIND_THEMES[kind] || []), ...THEMES, ...MORE_THEMES]);
   const palette = step(PALETTES);
   const verse = step(VERSES[lang][kind]);
   const greeting = step(text.greetings);
@@ -412,12 +412,26 @@ function openEnvelope() {
 const fileName = (type = "png") => `new-year-2027-${current.to.replace(/[\\/:*?"<>|\s]+/g, "-")}.${type}`;
 const toBlob = () => new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 
+const saved = new Set();
+
+// Records the card. A failure here must never stop the visitor's card.
+function recordCard(details) {
+  const body = JSON.stringify(details);
+  if (!location.protocol.startsWith("http") || saved.has(body)) return;
+  saved.add(body);
+  fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true })
+    .then((response) => { if (!response.ok) saved.delete(body); })
+    .catch(() => saved.delete(body));
+}
+
 $("form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const to = $("to").value.trim();
   if (!to) return $("to").focus();
   current = { to, from: $("from").value.trim(), kind: $("kind").value, lang: $("lang").value };
   variant = 0;
+  // Only a real button press counts, not a shared link opening by itself.
+  if (event.submitter) recordCard(current);
   await render();
   showEnvelope();
   if (matchMedia("(max-width: 899px)").matches) $("result").scrollIntoView({ behavior: "smooth" }); // phones only

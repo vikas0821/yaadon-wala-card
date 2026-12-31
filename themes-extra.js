@@ -152,3 +152,99 @@ const KIND_THEMES = {
     },
   ],
 };
+
+// More designs for every relationship.
+const MORE_THEMES = [
+  function tohfe(rand, p) {
+    for (let x = 40; x < W - 90; x += 140) {
+      const size = between(rand, 70, 115), y = H - size - 22;
+      const color = pick(rand, [p.a, p.b, p.c]), ribbon = color === p.b ? p.a : p.b;
+      box(x, y, size, size, color);
+      box(x + size / 2 - 8, y, 16, size, ribbon);
+      box(x, y + size * 0.35, size, 14, ribbon);
+      circle(x + size / 2 - 15, y - 9, 13, ribbon);
+      circle(x + size / 2 + 15, y - 9, 13, ribbon);
+    }
+    for (const x of [130, 950]) balloon(x, between(rand, 110, 140), 60, p.a);
+    for (let i = 0; i < 30; i++) star(between(rand, 230, 850), between(rand, 40, 240), between(rand, 8, 20), pick(rand, [p.a, p.b, p.c]));
+  },
+  function ghadi(rand, p) {
+    circle(W / 2, 140, 112, p.a);
+    circle(W / 2, 140, 96, p.bg);
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * Math.PI * 2;
+      circle(W / 2 + Math.cos(angle) * 78, 140 + Math.sin(angle) * 78, i % 3 ? 4 : 8, p.ink);
+    }
+    box(W / 2 - 5, 72, 10, 72, p.ink); // both hands at twelve
+    box(W / 2 - 8, 96, 16, 46, p.a);
+    circle(W / 2, 140, 12, p.ink);
+    for (const x of [180, 900]) firework(x, between(rand, 130, 170), between(rand, 70, 105), p.b);
+    for (let i = 0; i < 90; i++) circle(between(rand, 30, W - 30), between(rand, 1190, 1325), between(rand, 4, 12), pick(rand, [p.a, p.b, p.c]));
+  },
+  function titli(rand, p) {
+    for (const [x, y] of [[160, 150], [430, 100], [880, 160], [170, 1220], [640, 1250], [920, 1210]]) {
+      const s = between(rand, 34, 56), color = pick(rand, [p.a, p.b, p.c]);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(between(rand, -0.5, 0.5));
+      for (const side of [-1, 1]) {
+        circle(side * s * 0.75, -s * 0.35, s * 0.72, color);
+        circle(side * s * 0.6, s * 0.55, s * 0.5, color);
+        circle(side * s * 0.8, -s * 0.4, s * 0.24, p.bg);
+      }
+      box(-5, -s * 0.8, 10, s * 1.8, p.ink);
+      ctx.restore();
+    }
+    for (let i = 0; i < 40; i++) {
+      const [x, y] = edgePoint(rand);
+      circle(x, y, between(rand, 3, 7), pick(rand, [p.a, p.c]));
+    }
+  },
+  function mor(rand, p) {
+    for (const [x, y, turn] of [[0, 0, 2.36], [W, 0, -2.36], [0, H, 0.79], [W, H, -0.79]]) {
+      for (const spread of [-0.42, 0, 0.42]) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(turn + spread);
+        const length = between(rand, 180, 230);
+        box(-3, -length, 6, length, p.c);
+        for (const [rx, ry, color] of [[46, 66, p.c], [32, 46, p.b], [19, 28, p.a], [8, 13, p.ink]]) {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.ellipse(0, -length, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+  },
+  function suraj(rand, p) {
+    for (let i = 0; i <= 14; i++) {
+      const angle = Math.PI + (i / 14) * Math.PI;
+      polygon([[W / 2 + Math.cos(angle - 0.06) * 150, H + Math.sin(angle - 0.06) * 150],
+        [W / 2 + Math.cos(angle) * between(rand, 185, 215), H + Math.sin(angle) * between(rand, 165, 185)],
+        [W / 2 + Math.cos(angle + 0.06) * 150, H + Math.sin(angle + 0.06) * 150]], p.b);
+    }
+    circle(W / 2, H, 140, p.a);
+    for (const [x, y] of [[170, 120], [880, 170], [520, 90]]) {
+      for (const [dx, r] of [[-50, 34], [0, 52], [52, 38]]) circle(x + dx, y + between(rand, -6, 6), r, p.c);
+    }
+    for (const x of [110, 260, 820, 970]) flower(x, between(rand, 1240, 1290), between(rand, 26, 40), p.a, p.b, 8);
+  },
+  function barf(rand, p) {
+    ctx.lineCap = "round";
+    for (let i = 0; i < 50; i++) {
+      const [x, y] = edgePoint(rand);
+      const r = between(rand, 12, 36);
+      ctx.strokeStyle = pick(rand, [p.a, p.c, p.ink]);
+      ctx.lineWidth = 4;
+      for (let k = 0; k < 3; k++) {
+        const angle = (k / 3) * Math.PI;
+        ctx.beginPath();
+        ctx.moveTo(x - Math.cos(angle) * r, y - Math.sin(angle) * r);
+        ctx.lineTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
+        ctx.stroke();
+      }
+    }
+  },
+];
