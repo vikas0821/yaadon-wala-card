@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yaadon Wala Card — Happy New Year 2027</title>
+  <meta name="description" content="Type a name and download a 90s-style New Year 2027 card in English or Hindi.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lobster&family=Pacifico&family=Dancing+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bunting" aria-hidden="true"></div>
+
+  <header>
+    <h1>Yaadon Wala Card</h1>
+    <p>Those childhood greeting cards, now online. Type a name, get a card.</p>
+  </header>
+
+  <main>
+    <form id="form">
+      <label class="wide">Who is the card for?
+        <input id="to" maxlength="24" required placeholder="e.g. Rahul" autocomplete="off">
+      </label>
+      <label class="wide">Your name (optional)
+        <input id="from" maxlength="24" placeholder="e.g. Priya" autocomplete="off">
+      </label>
+      <label>They are your
+        <select id="kind">
+          <option value="colleague">Office colleague</option>
+          <option value="boss">Manager / Senior</option>
+          <option value="friend">Friend</option>
+          <option value="family">Family</option>
+          <option value="elder">Teacher / Elder</option>
+          <option value="special">Someone special</option>
+        </select>
+      </label>
+      <label>Card language
+        <select id="lang">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+        </select>
+      </label>
+      <button type="submit" class="primary">Make my card 💌</button>
+    </form>
+
+    <section id="result" hidden>
+      <canvas id="card" width="1080" height="1350" role="img" tabindex="0"></canvas>
+      <div class="actions">
+        <button type="button" id="shuffle">Another design</button>
+        <button type="button" id="replay">Open again</button>
+        <button type="button" id="gif">Download GIF</button>
+        <button type="button" id="download" class="primary">Download image</button>
+        <button type="button" id="share" hidden>Share</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>Names are not saved anywhere. Your card is made on your own phone or computer.</footer>
+
+  <script src="verses.js"></script>
+  <script src="envelope.js"></script>
+  <script src="themes-extra.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

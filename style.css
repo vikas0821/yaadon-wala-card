@@ -1,0 +1,148 @@
+* { box-sizing: border-box; }
+
+:root {
+  --red: #b3261e;
+  --blue: #1d5fa8;
+  --gold: #f4b63f;
+  --ink: #3b2a1a;
+  --paper: #fffdf7;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 0 16px 32px;
+  font-family: Kalam, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 50% 0, #ffe3b0, #fbf3e0 420px) #fbf3e0;
+  text-align: center;
+}
+
+/* String of paper flags across the top */
+.bunting {
+  height: 30px;
+  margin: 0 -16px;
+  border-top: 3px solid var(--ink);
+  background:
+    conic-gradient(from 333deg at 50% 100%, var(--red) 54deg, #0000 0) 0 0 / 90px 100%,
+    conic-gradient(from 333deg at 50% 100%, var(--gold) 54deg, #0000 0) 30px 0 / 90px 100%,
+    conic-gradient(from 333deg at 50% 100%, var(--blue) 54deg, #0000 0) 60px 0 / 90px 100%;
+}
+
+header { padding: 20px 0; }
+
+h1 {
+  margin: 0;
+  font-family: Lobster, cursive;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 10vw, 3.8rem);
+  line-height: 1.2;
+  color: var(--red);
+  text-shadow: 3px 3px 0 var(--gold);
+}
+
+header p { margin: 8px 0 0; font-size: 1.1rem; }
+
+main { max-width: 480px; margin: 0 auto; }
+
+/* The form looks like an airmail letter */
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 22px;
+  text-align: left;
+  border: 9px solid #0000;
+  border-radius: 18px;
+  background:
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    repeating-linear-gradient(135deg, var(--red) 0 14px, var(--paper) 14px 22px, var(--blue) 22px 36px, var(--paper) 36px 44px) border-box;
+  box-shadow: 0 14px 34px #6b3f1430;
+}
+
+label { display: grid; gap: 4px; min-width: 0; font-weight: 700; }
+
+.wide, form button { grid-column: 1 / -1; }
+
+input, select, button {
+  font: inherit;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 2px solid #e3cfa3;
+  background: #fff;
+  color: inherit;
+}
+
+input:focus, select:focus { border-color: var(--blue); }
+
+button {
+  cursor: pointer;
+  font-weight: 700;
+  border-color: var(--red);
+  color: var(--red);
+  transition: transform .15s, box-shadow .15s;
+}
+
+button:hover { transform: translateY(-2px); box-shadow: 0 6px 14px #6b3f1430; }
+button:active { transform: translateY(0); }
+button:disabled { cursor: wait; opacity: .6; }
+
+button.primary {
+  background: linear-gradient(#d0382f, var(--red));
+  color: #fff;
+  box-shadow: 0 4px 0 #7c160f;
+}
+
+form button.primary { margin-top: 4px; font-size: 1.25rem; }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+#result { margin-top: 28px; scroll-margin-top: 16px; animation: appear .4s ease-out; }
+
+@keyframes appear { from { opacity: 0; transform: translateY(16px); } }
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 16px 40px #6b3f1445;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* An odd last button takes the whole row */
+.actions button:nth-child(odd):last-child { grid-column: 1 / -1; }
+
+footer { margin-top: 32px; font-size: .9rem; opacity: .75; }
+
+[hidden] { display: none !important; }
+
+@media (max-width: 380px) {
+  form { grid-template-columns: 1fr; padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #result { animation: none; }
+  button { transition: none; }
+}
+
+/* Laptop: form on the left, card on the right */
+@media (min-width: 900px) {
+  main:has(#result:not([hidden])) {
+    display: grid;
+    grid-template-columns: 420px 440px;
+    justify-content: center;
+    align-items: start;
+    gap: 40px;
+    max-width: none;
+  }
+  #result { margin-top: 0; }
+}
